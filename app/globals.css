@@ -27,9 +27,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(251,246,238,.96);backdro
 .nav nav a{text-decoration:none;color:var(--ink);padding:8px 11px;border-radius:999px;font-size:.92rem;font-weight:600;transition:background .15s,color .15s;white-space:nowrap}
 .nav nav a:hover{background:var(--soft)}
 .nav nav a.active{background:var(--green);color:#fff}
-.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
-.lang button{border:0;background:transparent;padding:7px 12px;font-weight:700;font-size:.85rem}
-.lang button.active{background:var(--green);color:#fff}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font-weight:700;text-decoration:none;transition:background .15s,color .15s,transform .12s,box-shadow .15s}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--green);color:#fff;box-shadow:0 6px 16px rgba(31,92,77,.22)}

@@ -28,48 +28,6 @@ const CATEGORIES = ["All", "Family", "Work & Provision", "Healing", "Peace & Anx
 const SECTIONS = ["wall", "testimonies", "mine"];
 const STORE_KEY = "prayerTogether.v1";
 
-/* English / Amharic for the main interface (English + Amharic to start). */
-const I18N = {
-  en: {
-    tagline: "Global prayer community", navWall: "Prayer Wall", navTestimonies: "Testimonies",
-    navMine: "My Prayers", navShare: "Request a prayer",
-    eyebrow: "A global Christian prayer community", heroLine1: "You are not alone.", heroLine2: "We are praying with you.",
-    ctaSubmit: "🙏 Request a prayer", ctaTestimony: "Share a testimony",
-    statPrayers: "prayers", statRequests: "requests", statTestimonies: "testimonies",
-    wallTitle: "Pray for others",
-    submitSub: "No account needed. Anonymous or named. Public or private.",
-    submitTitle: "Request a prayer",
-    submitBtn: "🙏 Post my prayer",
-    testTitle: "Answered prayers & testimonies",
-    testSub: "God answered? Tell us.",
-    shareTestTitle: "Share a testimony", shareTestSub: "Tell us what happened.",
-    testBtn: "❤️ Share my testimony", mineTitle: "My Prayers",
-    mineSub: "Your prayers, in one place.",
-    iPrayedFor: "I prayed for",
-    share: "Share", clearFilters: "Clear filters", resultUnit: "prayers",
-    loadError: "Couldn’t load shared prayers — showing sample prayers.",
-  },
-  am: {
-    tagline: "የዓለም አቀፍ የጸሎት ማህበረሰብ", navWall: "የጸሎት ግድግዳ", navTestimonies: "ምስክርነቶች",
-    navMine: "የእኔ ጸሎቶች", navShare: "ጸሎት ጠይቅ",
-    eyebrow: "የዓለም አቀፍ የክርስቲያን ጸሎት ማህበረሰብ", heroLine1: "ብቻዎትን አይደሉም።", heroLine2: "እኛ ከእርስዎ ጋር እንጸልያለን።",
-    ctaSubmit: "🙏 ጸሎት ጠይቅ", ctaTestimony: "ምስክርነት አጋራ",
-    statPrayers: "ጸሎቶች", statRequests: "ጥያቄዎች", statTestimonies: "ምስክርነቶች",
-    wallTitle: "ለሌሎች ጸልዩ",
-    submitSub: "አካውንት አያስፈልግም። በስም ወይም ያለ ስም።",
-    submitTitle: "ጸሎት ጠይቁ",
-    submitBtn: "🙏 ጸሎቴን አጋራ",
-    testTitle: "የተመለሱ ጸሎቶች እና ምስክርነቶች",
-    testSub: "እግዚአብሔር መልሷል? ንገሩን።",
-    shareTestTitle: "ምስክርነት አጋራ", shareTestSub: "ምን እንደተፈጠረ ንገሩን።",
-    testBtn: "❤️ ምስክርነቴን አጋራ", mineTitle: "የእኔ ጸሎቶች",
-    mineSub: "ጸሎቶችዎ በአንድ ቦታ።",
-    iPrayedFor: "የጸለዩላቸው ጥያቄዎች",
-    share: "አጋራ", clearFilters: "ማጣሪያዎችን አጽዳ", resultUnit: "ጸሎቶች",
-    loadError: "የተጋሩ ጸሎቶችን መጫን አልተቻለም።",
-  },
-};
-
 function timeAgo(minutesAgo, ts) {
   const m = ts ? Math.max(1, Math.round((Date.now() - ts) / 60000)) : minutesAgo || 1;
   if (m < 60) return `${m} min ago`;
@@ -113,7 +71,6 @@ export default function Home() {
   const [celebrated, setCelebrated] = useState([]);
   const [myPosts, setMyPosts] = useState([]);
   const [myTestimonies, setMyTestimonies] = useState([]);
-  const [lang, setLang] = useState("en");
   const [remoteReqs, setRemoteReqs] = useState([]);
   const [remoteTests, setRemoteTests] = useState([]);
   const [loadError, setLoadError] = useState(false);
@@ -134,14 +91,11 @@ export default function Home() {
   const [testCharCount, setTestCharCount] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  const t = (k) => I18N[lang][k] || I18N.en[k] || k;
-
   useEffect(() => {
     const s = readLocal();
     if (s) {
       setPrayed(s.prayed || []); setCelebrated(s.celebrated || []);
       setMyPosts(s.myPosts || []); setMyTestimonies(s.myTestimonies || []);
-      setLang(s.lang === "am" ? "am" : "en");
     }
     try {
       if (!localStorage.getItem("pt_device")) {
@@ -163,7 +117,6 @@ export default function Home() {
       if (!next) return;
       setPrayed(next.prayed || []); setCelebrated(next.celebrated || []);
       setMyPosts(next.myPosts || []); setMyTestimonies(next.myTestimonies || []);
-      setLang(next.lang === "am" ? "am" : "en");
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -173,14 +126,10 @@ export default function Home() {
     if (!hydrated) return;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        prayed, celebrated, myPosts, myTestimonies, lang,
+        prayed, celebrated, myPosts, myTestimonies,
       }));
     } catch (e) { /* ignore */ }
-  }, [hydrated, prayed, celebrated, myPosts, myTestimonies, lang]);
-
-  useEffect(() => {
-    document.documentElement.lang = lang === "am" ? "am" : "en";
-  }, [lang]);
+  }, [hydrated, prayed, celebrated, myPosts, myTestimonies]);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -376,18 +325,14 @@ export default function Home() {
         <div className="wrap nav">
           <a className="logo" href="#top">
             <span className="logo-mark" aria-hidden="true">🙏</span>
-            <span>Prayer Together<small>{t("tagline")}</small></span>
+            <span>Prayer Together<small>Global prayer community</small></span>
           </a>
           <nav aria-label="Main">
-            <a href="#wall" className={activeSection === "wall" ? "active" : ""} aria-current={activeSection === "wall" ? "location" : undefined}>{t("navWall")}</a>
-            <a href="#testimonies" className={activeSection === "testimonies" ? "active" : ""} aria-current={activeSection === "testimonies" ? "location" : undefined}>{t("navTestimonies")}</a>
-            <a href="#mine" className={activeSection === "mine" ? "active" : ""} aria-current={activeSection === "mine" ? "location" : undefined}>{t("navMine")}</a>
+            <a href="#wall" className={activeSection === "wall" ? "active" : ""} aria-current={activeSection === "wall" ? "location" : undefined}>Prayer Wall</a>
+            <a href="#testimonies" className={activeSection === "testimonies" ? "active" : ""} aria-current={activeSection === "testimonies" ? "location" : undefined}>Testimonies</a>
+            <a href="#mine" className={activeSection === "mine" ? "active" : ""} aria-current={activeSection === "mine" ? "location" : undefined}>My Prayers</a>
           </nav>
-          <div className="lang" role="group" aria-label="Language">
-            <button type="button" className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button>
-            <button type="button" className={lang === "am" ? "active" : ""} onClick={() => setLang("am")}>አማርኛ</button>
-          </div>
-          <a className="btn btn-primary btn-small" href="#submit">{t("navShare")}</a>
+          <a className="btn btn-primary btn-small" href="#submit">Request a prayer</a>
         </div>
       </header>
 
@@ -395,11 +340,11 @@ export default function Home() {
         <div className="wrap hero">
           <div className="hero-grid">
             <div>
-              <p className="eyebrow">{t("eyebrow")}</p>
-              <h1>{t("heroLine1")}<br /><em>{t("heroLine2")}</em></h1>
+              <p className="eyebrow">A global Christian prayer community</p>
+              <h1>You are not alone.<br /><em>We are praying with you.</em></h1>
               <div className="hero-actions">
-                <a className="btn btn-primary" href="#submit">{t("ctaSubmit")}</a>
-                <a className="btn btn-outline" href="#testimony">{t("ctaTestimony")}</a>
+                <a className="btn btn-primary" href="#submit">🙏 Request a prayer</a>
+                <a className="btn btn-outline" href="#testimony">Share a testimony</a>
               </div>
               <div className="verses">
                 <div className="verse">
@@ -412,9 +357,9 @@ export default function Home() {
                 </div>
               </div>
               <div className="stats" aria-label="Community statistics">
-                <div><b>{totalPrayers.toLocaleString()}</b><span>{t("statPrayers")}</span></div>
-                <div><b>{allRequests.length + 1240}</b><span>{t("statRequests")}</span></div>
-                <div><b>{allTestimonies.length + 386}</b><span>{t("statTestimonies")}</span></div>
+                <div><b>{totalPrayers.toLocaleString()}</b><span>prayers</span></div>
+                <div><b>{allRequests.length + 1240}</b><span>requests</span></div>
+                <div><b>{allTestimonies.length + 386}</b><span>testimonies</span></div>
               </div>
             </div>
           </div>
@@ -431,14 +376,14 @@ export default function Home() {
 
         <div className="wrap">
           {loadError && (
-            <p className="notice" role="status">⚠️ {t("loadError")} <button type="button" className="link-btn" onClick={() => setLoadError(false)}>Dismiss</button></p>
+            <p className="notice" role="status">⚠️ Couldn’t load shared prayers — showing sample prayers. <button type="button" className="link-btn" onClick={() => setLoadError(false)}>Dismiss</button></p>
           )}
 
           {/* ── Prayer Wall ── */}
           <section className="block" id="wall" aria-labelledby="wallTitle">
             <div className="section-head">
               <div>
-                <h2 id="wallTitle">{t("wallTitle")}</h2>
+                <h2 id="wallTitle">Pray for others</h2>
                 <p>Tap &ldquo;I prayed for you&rdquo; to encourage someone.</p>
               </div>
               <div className="spacer"></div>
@@ -461,9 +406,9 @@ export default function Home() {
             </div>
 
             <p className="result-line" aria-live="polite">
-              {visibleRequests.length} {t("resultUnit")}
+              {visibleRequests.length} prayers
               {filtersActive && (
-                <> · <button type="button" className="link-btn" onClick={clearFilters}>{t("clearFilters")}</button></>
+                <> · <button type="button" className="link-btn" onClick={clearFilters}>Clear filters</button></>
               )}
             </p>
 
@@ -498,7 +443,7 @@ export default function Home() {
                 <b>No requests match your search</b>
                 Try another word or category — or be the first to share this need.
                 <br /><br />
-                <button type="button" className="btn btn-outline btn-small" onClick={clearFilters}>{t("clearFilters")}</button>
+                <button type="button" className="btn btn-outline btn-small" onClick={clearFilters}>Clear filters</button>
               </div>
             )}
           </section>
@@ -507,8 +452,8 @@ export default function Home() {
           <section className="block" id="submit" aria-labelledby="submitTitle">
             <div className="section-head centered">
               <div>
-                <h2 id="submitTitle">{t("submitTitle")}</h2>
-                <p>{t("submitSub")}</p>
+                <h2 id="submitTitle">Request a prayer</h2>
+                <p>No account needed. Anonymous or named. Public or private.</p>
               </div>
             </div>
 
@@ -575,7 +520,7 @@ export default function Home() {
                   <input type="checkbox" name="agree" style={{ marginTop: 3 }} />
                   <span>I won’t share anyone else’s private information.</span>
                 </label>
-                <button className="btn btn-primary" type="submit" style={{ width: "100%", justifyContent: "center" }}>{t("submitBtn")}</button>
+                <button className="btn btn-primary" type="submit" style={{ width: "100%", justifyContent: "center" }}>🙏 Post my prayer</button>
               </form>
             </div>
           </section>
@@ -584,8 +529,8 @@ export default function Home() {
           <section className="block" id="testimonies" aria-labelledby="testTitle">
             <div className="section-head">
               <div>
-                <h2 id="testTitle">{t("testTitle")}</h2>
-                <p>{t("testSub")}</p>
+                <h2 id="testTitle">Answered prayers & testimonies</h2>
+                <p>God answered? Tell us.</p>
               </div>
             </div>
             <div className="grid">
@@ -599,7 +544,7 @@ export default function Home() {
                       <span>{tb.when || timeAgo(null, tb.ts)}</span>
                       {tb.sample ? <span>· sample</span> : null}
                       <button type="button" className="share-btn" onClick={() => shareTestimony(tb)} aria-label={`Share testimony: ${tb.title}`}>
-                        ↗ {t("share")}
+                        ↗ Share
                       </button>
                     </div>
                     <h3>{tb.title}</h3>
@@ -619,8 +564,8 @@ export default function Home() {
             </div>
 
             <div className="panel" id="testimony" style={{ marginTop: 26 }}>
-              <h3 className="serif" style={{ fontSize: "1.4rem", marginBottom: 6 }}>{t("shareTestTitle")}</h3>
-              <p style={{ color: "var(--muted)", margin: "0 0 18px" }}>{t("shareTestSub")}</p>
+              <h3 className="serif" style={{ fontSize: "1.4rem", marginBottom: 6 }}>Share a testimony</h3>
+              <p style={{ color: "var(--muted)", margin: "0 0 18px" }}>Tell us what happened.</p>
               <form onSubmit={submitTestimony} onInput={(e) => setTestCharCount(e.currentTarget.body.value.length)} noValidate>
                 {testError && <div className="form-error show" role="alert">{testError}</div>}
                 <div className="field">
@@ -655,7 +600,7 @@ export default function Home() {
                     {myPosts.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
                   </select>
                 </div>
-                <button className="btn btn-gold" type="submit">{t("testBtn")}</button>
+                <button className="btn btn-gold" type="submit">❤️ Share my testimony</button>
               </form>
             </div>
           </section>
@@ -664,8 +609,8 @@ export default function Home() {
           <section className="block" id="mine" aria-labelledby="mineTitle">
             <div className="section-head">
               <div>
-                <h2 id="mineTitle">{t("mineTitle")}</h2>
-                <p>{t("mineSub")}</p>
+                <h2 id="mineTitle">My Prayers</h2>
+                <p>Your prayers, in one place.</p>
               </div>
             </div>
 
@@ -716,7 +661,7 @@ export default function Home() {
               </div>
             ))}
 
-            <h3 className="serif" style={{ fontSize: "1.25rem", margin: "28px 0 12px" }}>{t("iPrayedFor")}</h3>
+            <h3 className="serif" style={{ fontSize: "1.25rem", margin: "28px 0 12px" }}>I prayed for</h3>
             {prayedForList.length > 0 ? (
               <ul className="prayed-list">
                 {prayedForList.map((r) => (
