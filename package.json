@@ -1,0 +1,18 @@
+{
+  "name": "prayer-together",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prayer Together — a global Christian prayer community. Share burdens, pray for others, celebrate answered prayers.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
